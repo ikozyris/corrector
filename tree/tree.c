@@ -11,20 +11,19 @@ ulong count_unique(const char *words[], const uint *len, uint n, uint from)
 {
 	u8 target = words[0][from];
 	uint end = 0;
-	uint pr_end = 0;
 
 	// find count of all words with same prefix
 	for (uint i = 0; i < n; ++i)
 		if (len[i] > from && words[i][from] == target)
 			end = i;
 
-	// extend len if possible
+	// extend prefix length if possible
 	uint cur = from;
 	do {
 		target = words[0][cur + 1];
 		for (uint i = 0; i <= end; ++i) {
-			if (len[i] < cur + 1 || words[i][cur + 1] != target)
-				goto a;
+			if (len[i] <= cur + 1 || words[i][cur + 1] != target)
+				goto a; // diverged
 		}
 		cur++;
 	} while (from != cur);
@@ -35,7 +34,7 @@ a:
 	u8 seen[256] = {}; // bitmap for seen chars
 	uint unique = 0;
 	for (uint i = 0; i <= end; ++i) {
-		if (len[i] < cur)
+		if (len[i] <= cur)
 			continue;
 		u8 ch = words[i][cur + 1];
 		if (!seen[ch] && ch != 0)
@@ -50,13 +49,11 @@ ulong build_branch(const char* words[], const uint *lens, u8 *out, uint n, uint 
 	ulong lc_pair = count_unique(words, lens, n, wdi);
 	uint len, cnt, done = 0;
 	extract_pair(lc_pair, &len, &cnt);
-	uint sum_ari = 0;
-	// workaround for count_unique bug
-	if (words[0][len + wdi - 1] == 0) { // end of word
-		len--; // counted trailing 0
-		cnt = 0;
-		done++;
-		sum_ari = 1;
+	uint sum_ari = 0; // output byte offset
+
+	if (words[0][wdi + len] == 0) { // complete word needs no chid
+		done = 1;
+		sum_ari = !cnt; // +1 if no children
 	}
 	copy_woff(out +ari, words[0] + wdi, len, 133);
 

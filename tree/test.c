@@ -3,14 +3,17 @@
 #include <assert.h>
 
 int main() {
-	u8 *wordlist[] = {"heat", "head", "hopefully", "hope"};
-	const uint len[] = {4, 4, 9, 4, 0};
+	// lexicographically sorted
+	const char *wordlist[] = {"head", "heat", "hope", "hopefully"};
+	const uint lens[] = {4, 4, 4, 9};
 
-	u8 array[32];
+	u8 array[256] = {};
 	u8 tmp[32];
-
-	build_branch(wordlist, len, array, 3, 0, 0);
-	puts("\n Array built ");
+	ulong built = build_branch(wordlist, lens, array, 4, 0, 0);
+	uint size, consumed;
+	extract_pair(built, &size, &consumed);
+	printf("built %u words with %u bytes\n", consumed, size);
+	
 	assert(search_s(array, "heat", tmp));
 	assert(search_s(array, "head", tmp));
 	assert(search_s(array, "hope", tmp));
@@ -21,5 +24,20 @@ int main() {
 	assert(!search_s(array, "heading", tmp));
 	assert(!search_s(array, "hello", tmp));
 	assert(!search_s(array, "h", tmp));
-}
+	assert(!search_s(array, "", tmp));
 
+/*	const char *words2[] = {"hope", "hopefully", "hopes"};
+	const uint lens2[] = {4, 9, 5};
+	u8 array2[256] = {};
+
+	build_branch(words2, lens2, array2, 2, 0, 0);
+
+	assert(search_s(array2, "hopefully", tmp));
+	assert(search_s(array2, "hopes", tmp)); // needs marker for prefix that is also a word
+	assert(search_s(array2, "hope", tmp));
+	assert(!search_s(array2, "hopefull", tmp));
+	assert(!search_s(array2, "hop", tmp));*/
+
+	puts("all tests passed");
+	return 0;
+}
