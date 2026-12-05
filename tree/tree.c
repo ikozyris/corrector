@@ -1,20 +1,21 @@
 #include "../main.h"
 
+// copy ASCII source string to encoded u8 destination
 void copy_woff(u8 *dest, const char *src, uint size, uint off)
 {
 	for (uint i = 0; i < size; ++i)
 		dest[i] = src[i] + off;
 }
 
-ulong count_unique(const char *words[], const uint *lens, uint n, uint from)
+ulong count_unique(const char *words[], const uint *len, uint n, uint from)
 {
 	u8 target = words[0][from];
 	uint end = 0;
 	uint pr_end = 0;
 
-	// find count of all matches
-	for (uint i = 0; i <= n; ++i)
-		if (lens[i] > from && words[i][from] == target)
+	// find count of all words with same prefix
+	for (uint i = 0; i < n; ++i)
+		if (len[i] > from && words[i][from] == target)
 			end = i;
 
 	// extend len if possible
@@ -22,7 +23,7 @@ ulong count_unique(const char *words[], const uint *lens, uint n, uint from)
 	do {
 		target = words[0][cur + 1];
 		for (uint i = 0; i <= end; ++i) {
-			if (lens[i] < cur + 1 || words[i][cur + 1] != target)
+			if (len[i] < cur + 1 || words[i][cur + 1] != target)
 				goto a;
 		}
 		cur++;
@@ -30,18 +31,18 @@ ulong count_unique(const char *words[], const uint *lens, uint n, uint from)
 a:
 	target = words[0][cur];
 
-	// count unique 
-	u8 seen[256] = {};
+	// count unique characters after common prefix
+	u8 seen[256] = {}; // bitmap for seen chars
 	uint unique = 0;
 	for (uint i = 0; i <= end; ++i) {
-		if (lens[i] < cur)
+		if (len[i] < cur)
 			continue;
 		u8 ch = words[i][cur + 1];
 		if (!seen[ch] && ch != 0)
 			unique++;
 		seen[ch] = 1;
 	}
-	return create_pair(cur + 1 - from, unique);
+	return create_pair(cur + 1 - from, unique); // returns {LCP index, count}
 }
 
 ulong build_branch(const char* words[], const uint *lens, u8 *out, uint n, uint ari, uint wdi) 
@@ -58,7 +59,7 @@ ulong build_branch(const char* words[], const uint *lens, u8 *out, uint n, uint 
 		sum_ari = 1;
 	}
 	copy_woff(out +ari, words[0] + wdi, len, 133);
-	//memcpy(out + ari, words[0] + wdi, len);
+
 	out[ari + len] = cnt;
 	sum_ari += ari + len + cnt;
 	for (uint i = 0; i < cnt; ++i) {
