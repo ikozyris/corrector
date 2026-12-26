@@ -27,17 +27,18 @@ int main() {
 	assert(!search_s(array, "", tmp));
 	print_branch(array, 0, 0, -1);
 
-/*	const char *words2[] = {"hope", "hopefully", "hopes"};
-	const uint lens2[] = {4, 9, 5};
+	// a complete word that is a prefix of branches
+	const char *words2[] = {"hopefully", "hopeless", "hopes"};
+	const uint lens2[] = {9, 8, 5};
 	u8 array2[256] = {};
 
-	build_branch(words2, lens2, array2, 2, 0, 0);
+	build_branch(words2, lens2, array2, 3, 0, 0);
 
 	assert(search_s(array2, "hopefully", tmp));
-	assert(search_s(array2, "hopes", tmp)); // needs marker for prefix that is also a word
-	assert(search_s(array2, "hope", tmp));
+	assert(search_s(array2, "hopeless", tmp));
+	assert(search_s(array2, "hopes", tmp));
 	assert(!search_s(array2, "hopefull", tmp));
-	assert(!search_s(array2, "hop", tmp));*/
+	assert(!search_s(array2, "hope", tmp));
 
 	puts("\nall tests passed\n");
 	print_array(array, size);

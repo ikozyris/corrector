@@ -7,6 +7,8 @@ My implementation offers:
  - Less memory usage than a static array of strings (actual compression)
  - Simple code
 
+It can also do [fuzzy/partial matches](#string-comparison-with-penalty-for-character-distance-in-keyboard)
+
 
 ## How does it work?
 
@@ -20,24 +22,25 @@ It is obvious this can be improved, especially since our prefix tree can be stat
 
 So, why don't we store everything in a single array, and each pointer will be an offset to the next fragment:
 
-<img alt="h2eo29a2dt2200" src="graphics/array1.png" />
+<img alt="h4eo29a4dt2211" src="graphics/array1.png" />
 
-This looks really simple to work on. To search for "heat":
- - compare characters until element in array is not a character
- - iterate through keys until first character matches
- - jump to offset
- - repeat
+This is really simple to work on. To search for "heat":
+ - compare characters until a number occurrence
+ - the first number packs the child count and an end-of-word flag: `packed = 2 * children + end` (odd means the fragment is a complete word)
+ - if prefix is not complete (even), iterate through keys until the first character matches
+ - jump to offset and repeat
 
-You might wonder, what happens if a word is a prefix of another word (e.g hope and hopefully)?
+Rest of the built array demonstrating prefix that is also a word (`hope`).
 
-<img alt="pe1f1ully0" src="graphics/array2.png" />
+<img alt="pe3f1ully1" src="graphics/array2.png" />
 
-After the common prefix (ope) the branch continues, but child count is 1, which means that this fragment is a complete word, and a prefix of the next word.
+<br>
 
 You can see the full code (with tests) in the `tree/` directory.
 
-Note this implementation can be problematic if we have search for a string that is a prefix of many branches. (e.g. hopefully, hopeless but without hope). If you care about this case you can just add a flag byte before children count.
-
+> Note: this format works is optimized for 8-bit elements since alphabet is small.
+> As-is offsets have to be < 230. A UTF-8-like encoding with where offsets are negative 7-bit
+> can allow for any offset size.
 <br><br>
 
 -----------
@@ -51,3 +54,5 @@ So, the `table/` directory has a simple algorithm that creates a 26x26 2d array,
 For example, `w` and `s` have a (manhattan) distance of 1, whereas `q` and `r` are 2 keys apart, thus much less likely be swapped when typing.
 
 However this is flawed in the case the 2 strings don't have equal length (such as when a key wasn't pressed). This issue can be mitigated by doing 2 comparisons, one from the start, and one from the end.
+
+This usecase shows why the prefix tree format shown above is better than hashing which only works for exact matches.

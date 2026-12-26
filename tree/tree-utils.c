@@ -1,11 +1,17 @@
 #include "../main.h"
 
 // to avoid offsets larger than characters (133)
-// 230 < code < 256
+// 230 <= code < 256
 #define code_offset (255 - 'z')
 #define ascii2code(ch) (ch + code_offset)
 #define code2ascii(code) (code - code_offset)
 #define iscode(code) (code >= ascii2code('a'))
+
+// child count byte also packs end-of-word flag:
+// field = 2 * children + end
+#define pack_count(cnt, end) (((cnt) << 1) | (end))
+#define child_count(field) ((field) >> 1)
+#define is_end(field) ((field) & 1)
 
 u8 search(const u8 *a, const u8 *word)
 {
@@ -16,9 +22,10 @@ u8 search(const u8 *a, const u8 *word)
 				return false;
 			ari++; wi++;
 		}
-		uint cnt = a[ari]; // count of children
+		uint field = a[ari]; // child count + end flag
 		if (word[wi] == 0) // word ended
-			return cnt <= 1; // TODO: actual end flag for substring match
+			return is_end(field);
+		uint cnt = child_count(field);
 		uint i = 1;
 		for (; i <= cnt; ++i) // match keys
 			if (a[ari + i] == word[wi]) // key is first char of child
@@ -60,8 +67,9 @@ static void print_branch(const u8 *a, uint ari, uint depth, int key)
 		for (uint i = start; i < ari; ++i)
 			putchar(code2ascii(a[i]));
 
-	uint cnt = a[ari];
-	printf(" (%u)\n", cnt);
+	uint field = a[ari];
+	uint cnt = child_count(field);
+	printf(" (%u%s)\n", cnt, is_end(field) ? ", end" : "");
 
 	uint offs = ari + cnt + 1; // offsets come after the keys
 	for (uint i = 0; i < cnt; ++i) {
@@ -73,13 +81,11 @@ static void print_branch(const u8 *a, uint ari, uint depth, int key)
 
 static void print_array(const u8 *a, uint size)
 {
-	char tmp[3] = "  ";
 	for (uint i = 0; i < size; ++i) {
 		if (iscode(a[i]))
-			tmp[0] = code2ascii(a[i]);
+			printf("%c ", code2ascii(a[i]));
 		else
-			tmp[0] = a[i] + '0';
-		fputs(tmp, stdout);
+			printf("%u ", a[i]);
 	}
 	putc('\n', stdout);
 }

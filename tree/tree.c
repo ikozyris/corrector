@@ -36,14 +36,12 @@ a:
 ulong build_branch(const char* words[], const uint *lens, u8 *out, uint n, uint ari, uint wdi) 
 {
 	ulong lc_pair = count_unique(words, lens, n, wdi);
-	uint len, cnt, done = 0;
+	uint len, cnt, done;
 	extract_pair(lc_pair, &len, &cnt);
 
-	if (words[0][wdi + len] == 0) // complete word needs no child
-		done = 1;
+	done = words[0][wdi + len] == 0; // 1 if words[0] ends here (end flag + skip count)
 	copy_woff(out + ari, words[0] + wdi, len);
-
-	out[ari + len] = cnt;
+	out[ari + len] = pack_count(cnt, done);
 	uint sum_ari = ari + len + 1 + 2 * cnt; // count + keys + offsets
 	for (uint i = 0; i < cnt; ++i) {
 		uint slot = ari + len + 1 + cnt + i;
