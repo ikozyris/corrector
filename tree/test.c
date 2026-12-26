@@ -25,6 +25,7 @@ int main() {
 	assert(!search_s(array, "hello", tmp));
 	assert(!search_s(array, "h", tmp));
 	assert(!search_s(array, "", tmp));
+	print_branch(array, 0, 0, -1);
 
 /*	const char *words2[] = {"hope", "hopefully", "hopes"};
 	const uint lens2[] = {4, 9, 5};
@@ -38,6 +39,7 @@ int main() {
 	assert(!search_s(array2, "hopefull", tmp));
 	assert(!search_s(array2, "hop", tmp));*/
 
-	puts("all tests passed");
+	puts("\nall tests passed\n");
+	print_array(array, size);
 	return 0;
 }

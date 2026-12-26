@@ -10,30 +10,33 @@ My implementation offers:
 
 ## How does it work?
 
-<img width="427" height="307" alt="tree" src="https://github.com/user-attachments/assets/08c3b767-017b-473c-9c04-0f2ce5a61084" />
+<img alt="tree" src="graphics/tree.png" />
 
-This is a normal prefix tree. Each node has string fragment and an array of pointers to each child.
+This is an ordinary prefix tree. Each node has string fragment and an array of pointers to each child.
 Nodes and fragments are usually heap-allocated, which means memory fragmentation, and extra memory usage for each pointer.
-It is obvious this can be improved, especially since our compressed prefix tree is static.
+It is obvious this can be improved, especially since our prefix tree can be static.
+
+<br>
 
 So, why don't we store everything in a single array, and each pointer will be an offset to the next fragment:
 
-<img width="600" height="200" alt="array1" src="https://github.com/user-attachments/assets/66c50c3e-df5e-4a66-964d-77f73bc814af" />
-
-
+<img alt="h2eo29a2dt2200" src="graphics/array1.png" />
 
 This looks really simple to work on. To search for "heat":
  - compare characters until element in array is not a character
- - iterate through children, until we find one that starts we the next letter of the word
- - repeat until either one is 0 (or 1, see below)
+ - iterate through keys until first character matches
+ - jump to offset
+ - repeat
 
 You might wonder, what happens if a word is a prefix of another word (e.g hope and hopefully)?
 
-<img width="600" height="200" alt="array2" src="https://github.com/user-attachments/assets/57a263dc-81e6-4aec-9fe5-030bb9fe0945" />
+<img alt="pe1f1ully0" src="graphics/array2.png" />
 
 After the common prefix (ope) the branch continues, but child count is 1, which means that this fragment is a complete word, and a prefix of the next word.
 
 You can see the full code (with tests) in the `tree/` directory.
+
+Note this implementation can be problematic if we have search for a string that is a prefix of many branches. (e.g. hopefully, hopeless but without hope). If you care about this case you can just add a flag byte before children count.
 
 <br><br>
 
@@ -43,8 +46,8 @@ You can see the full code (with tests) in the `tree/` directory.
 
 # String comparison with penalty for character distance in keyboard
 
-A normal string comparison doesn't take into account that letters close in the keyboard are more likely to be swapped when typing.
+A normal string comparison doesn't take into account that letters close in the keyboard are more likely to be (mis)swapped when typing.
 So, the `table/` directory has a simple algorithm that creates a 26x26 2d array, that maps each letter's penalty to another letter.
 For example, `w` and `s` have a (manhattan) distance of 1, whereas `q` and `r` are 2 keys apart, thus much less likely be swapped when typing.
 
-However this is flawed in the case the 2 strings don't have equal length (such as when a key wasn't pressed), but this issue can be mitigated by doing 2 comparisons, one from the start, and one from the end.
+However this is flawed in the case the 2 strings don't have equal length (such as when a key wasn't pressed). This issue can be mitigated by doing 2 comparisons, one from the start, and one from the end.

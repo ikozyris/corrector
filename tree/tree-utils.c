@@ -2,35 +2,37 @@
 
 // to avoid offsets larger than characters (133)
 // 230 < code < 256
-#define ascii2code(ch) (ch + 133)
-#define code2ascii(code) (code - 133)
+#define code_offset (255 - 'z')
+#define ascii2code(ch) (ch + code_offset)
+#define code2ascii(code) (code - code_offset)
 #define iscode(code) (code >= ascii2code('a'))
 
-
-u8 search(const u8 *ar, const u8 *word)
+u8 search(const u8 *a, const u8 *word)
 {
 	uint ari = 0, wi = 0; // array index, word index
-	while (ar[ari] == word[wi]) {
-		wi++;
-		if (iscode(ar[ari + 1])) // matched character
-			ari++;
-		else {
-			for (uint i = 1; i <= ar[ari + 1]; ++i) // enumerate on nodes
-				if (ar[ar[ari + i] + i + ari] == word[wi]) {
-					ari += ar[ari + i] + i; // skip to the node
-					break;
-				}
-			if (word[wi] + ar[ari + 1] <= 1) // both ended
-				return true;
+	while (1) {
+		while (iscode(a[ari])) { // match fragment
+			if (a[ari] != word[wi])
+				return false;
+			ari++; wi++;
 		}
-		if ((word[wi] | ar[ari]) == 0) // null terminator
-			return false;
+		uint cnt = a[ari]; // count of children
+		if (word[wi] == 0) // word ended
+			return cnt <= 1; // TODO: actual end flag for substring match
+		uint i = 1;
+		for (; i <= cnt; ++i) // match keys
+			if (a[ari + i] == word[wi]) // key is first char of child
+				break;
+		if (i > cnt)
+			return false; // no matching key
+		ari += cnt + i;
+		ari += a[ari]; // skip to node
+		wi++; // read the key
 	}
-	return false;
 }
 
 // call search and convert ASCII word
-u8 search_s(const u8 *ar, const char *word, u8 *tmp) 
+u8 search_s(const u8 *a, const char *word, u8 *tmp) 
 {
 	const u8 *cword = tmp;
 	while (*word) {
@@ -38,5 +40,46 @@ u8 search_s(const u8 *ar, const char *word, u8 *tmp)
 		++tmp; ++word;
 	}
 	*tmp = 0;
-	return search(ar, cword);
+	return search(a, cword);
+}
+
+// print a node and its children; key is -1 for the root
+static void print_branch(const u8 *a, uint ari, uint depth, int key)
+{
+	for (uint i = 0; i < depth; ++i)
+		printf("  ");
+	if (key >= 0)
+		printf("%c -> ", code2ascii(key));
+
+	uint start = ari;
+	while (iscode(a[ari]))
+		ari++;
+	if (ari == start)
+		printf("<empty>");
+	else
+		for (uint i = start; i < ari; ++i)
+			putchar(code2ascii(a[i]));
+
+	uint cnt = a[ari];
+	printf(" (%u)\n", cnt);
+
+	uint offs = ari + cnt + 1; // offsets come after the keys
+	for (uint i = 0; i < cnt; ++i) {
+		uint slot = offs + i;
+		print_branch(a, slot + a[slot], depth + 1, a[ari + 1 + i]);
+	}
+}
+
+
+static void print_array(const u8 *a, uint size)
+{
+	char tmp[3] = "  ";
+	for (uint i = 0; i < size; ++i) {
+		if (iscode(a[i]))
+			tmp[0] = code2ascii(a[i]);
+		else
+			tmp[0] = a[i] + '0';
+		fputs(tmp, stdout);
+	}
+	putc('\n', stdout);
 }
