@@ -13,6 +13,26 @@
 #define child_count(field) ((field) >> 1)
 #define is_end(field) ((field) & 1)
 
+uint find_key(const u8 *a, uint ari, uint cnt, u8 key)
+{
+	uint i = 0;
+	while (i < cnt && a[ari + 1 + i] < key) // sorted keys
+		i++;
+	return i;
+}
+
+uint child_index(const u8 *a, uint ari, uint cnt, uint idx)
+{
+	uint p = ari + cnt + 1;
+	uint skip = 0;
+	for (uint k = 0; k + 1 < cnt; ++k) {
+		uint sz = decode_uvar(a, &p);
+		if (k < idx)
+			skip += sz; // sum each child size
+	}
+	return p + skip;
+}
+
 u8 search(const u8 *a, const u8 *word)
 {
 	uint ari = 0, wi = 0; // array index, word index
@@ -26,14 +46,10 @@ u8 search(const u8 *a, const u8 *word)
 		if (word[wi] == 0) // word ended
 			return is_end(field);
 		uint cnt = child_count(field);
-		uint i = 1;
-		for (; i <= cnt; ++i) // match keys
-			if (a[ari + i] == word[wi]) // key is first char of child
-				break;
-		if (i > cnt)
+		uint idx = find_key(a, ari, cnt, word[wi]);
+		if (idx == cnt || a[ari + 1 + idx] != word[wi])
 			return false; // no matching key
-		ari += cnt + i;
-		ari += a[ari]; // skip to node
+		ari = child_index(a, ari, cnt, idx);
 		wi++; // read the key
 	}
 }
@@ -51,7 +67,7 @@ u8 search_s(const u8 *a, const char *word, u8 *tmp)
 }
 
 // print a node and its children; key is -1 for the root
-static void print_branch(const u8 *a, uint ari, uint depth, int key)
+void print_branch(const u8 *a, uint ari, uint depth, int key)
 {
 	for (uint i = 0; i < depth; ++i)
 		printf("  ");
@@ -71,15 +87,20 @@ static void print_branch(const u8 *a, uint ari, uint depth, int key)
 	uint cnt = child_count(field);
 	printf(" (%u%s)\n", cnt, is_end(field) ? ", end" : "");
 
-	uint offs = ari + cnt + 1; // offsets come after the keys
+	uint size_pos = ari + cnt + 1; // sizes come after the keys
+	uint child = size_pos;
+	// skip child size table to reach the first child
+	for (uint i = 0; i + 1 < cnt; ++i)
+		skip_uvar(a, &child);
 	for (uint i = 0; i < cnt; ++i) {
-		uint slot = offs + i;
-		print_branch(a, slot + a[slot], depth + 1, a[ari + 1 + i]);
+		print_branch(a, child, depth + 1, a[ari + 1 + i]);
+		if (i + 1 < cnt)
+			child += decode_uvar(a, &size_pos); // advance to next child
 	}
 }
 
 
-static void print_array(const u8 *a, uint size)
+void print_array(const u8 *a, uint size)
 {
 	for (uint i = 0; i < size; ++i) {
 		if (iscode(a[i]))

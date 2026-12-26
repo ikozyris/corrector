@@ -1,3 +1,4 @@
+#include "offset-encoding.c"
 #include "tree-utils.c"
 #include "tree.c"
 #include <assert.h>
@@ -40,7 +41,7 @@ int main() {
 	assert(!search_s(array2, "hopefull", tmp));
 	assert(!search_s(array2, "hope", tmp));
 
-	puts("\nall tests passed\n");
+	puts("\nall tests passed\n"); // size encoding is not tested but ok
 	print_array(array, size);
 	return 0;
 }

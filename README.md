@@ -22,25 +22,23 @@ It is obvious this can be improved, especially since our prefix tree can be stat
 
 So, why don't we store everything in a single array, and each pointer will be an offset to the next fragment:
 
-<img alt="h4eo29a4dt2211" src="graphics/array1.png" />
+<img alt="h4eo7a4dt111" src="graphics/array1.png" />
 
 This is really simple to work on. To search for "heat":
  - compare characters until a number occurrence
  - the first number packs the child count and an end-of-word flag: `packed = 2 * children + end` (odd means the fragment is a complete word)
  - if prefix is not complete (even), iterate through keys until the first character matches
- - jump to offset and repeat
+ - jump to offset by enumerating child sizes and repeat
 
 Rest of the built array demonstrating prefix that is also a word (`hope`).
 
-<img alt="pe3f1ully1" src="graphics/array2.png" />
+<img alt="pe3fully1" src="graphics/array2.png" />
 
 <br>
 
 You can see the full code (with tests) in the `tree/` directory.
 
-> Note: this format works is optimized for 8-bit elements since alphabet is small.
-> As-is offsets have to be < 230. A UTF-8-like encoding with where offsets are negative 7-bit
-> can allow for any offset size.
+> Note: this demo deliberately omits the varint encoding used
 <br><br>
 
 -----------
