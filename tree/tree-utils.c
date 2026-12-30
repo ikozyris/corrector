@@ -1,13 +1,13 @@
 #include "../main.h"
 
-// to avoid offsets larger than characters (133)
-// 230 <= code < 256
+// encoded fragment ends by children count byte
+// (count byte) 172 <= (smallest code) 230 <= code < 256
 #define code_offset (255 - 'z')
 #define ascii2code(ch) (ch + code_offset)
 #define code2ascii(code) (code - code_offset)
 #define iscode(code) (code >= ascii2code('a'))
 
-// child count byte also packs end-of-word flag:
+// children count byte also packs end-of-word flag:
 // field = 2 * children + end
 #define pack_count(cnt, end) (((cnt) << 1) | (end))
 #define child_count(field) ((field) >> 1)

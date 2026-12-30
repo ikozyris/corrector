@@ -4,7 +4,7 @@
 void copy_woff(u8 *dest, const char *src, uint size)
 {
 	for (uint i = 0; i < size; ++i)
-		dest[i] = src[i] + code_offset;
+		dest[i] = ascii2code(src[i]);
 }
 
 ulong count_unique(const char *words[], const uint *len, uint n, uint from)
@@ -48,7 +48,7 @@ ulong build_branch(const char* words[], const uint *lens, u8 *out, uint n, uint 
 
 	for (uint i = 0; i < cnt; ++i) {
 		u8 key = words[done][wdi + len];
-		out[ari + len + 1 + i] = key + code_offset; // child key
+		out[ari + len + 1 + i] = ascii2code(key); // child key
 
 		uint end = done + 1; // words sharing this key
 		while (end < n && lens[end] > wdi + len && words[end][wdi + len] == key)

@@ -26,19 +26,22 @@ So, why don't we store everything in a single array, and each pointer will be an
 
 This is really simple to work on. To search for "heat":
  - compare characters until a number occurrence
- - the first number packs the child count and an end-of-word flag: `packed = 2 * children + end` (odd means the fragment is a complete word)
+ - the first number packs the node count and an end-of-word flag: `packed = 2 * children + end` (odd means the fragment is a complete word)
  - if prefix is not complete (even), iterate through keys until the first character matches
- - jump to offset by enumerating child sizes and repeat
+ - jump to offset by enumerating children sizes and repeat
 
-Rest of the built array demonstrating prefix that is also a word (`hope`).
+Rest of the built array demonstrating a prefix that is also a word (`hope`).
 
 <img alt="pe3fully1" src="graphics/array2.png" />
+
+At this point someone can notice 2 limitations.
+1. The children size seems to be capped at 8 bits. In practice, I use unsigned variable-length integers which work for any size.
+2. The node count byte must be less than the smallest encoded character, so the alphabet size is 84.
 
 <br>
 
 You can see the full code (with tests) in the `tree/` directory.
 
-> Note: this demo deliberately omits the varint encoding used
 <br><br>
 
 -----------
