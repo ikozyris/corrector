@@ -1,7 +1,7 @@
 #include "../main.h"
 #include "table-utils.c"
 
-char weights[25][25];
+char weights[26][26];
 
 uint diff2words(const char *a, const char *b) {
 	int res = 0;
